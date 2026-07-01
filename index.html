@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horloge Épurée</title>
+    <style>
+        /* Reset et styles de base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #050505;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            letter-spacing: -0.02em;
+        }
+
+        /* Conteneur principal */
+        .clock-container {
+            text-align: center;
+            cursor: pointer; /* Permet de cliquer pour le plein écran */
+            user-select: none;
+        }
+
+        /* L'heure */
+        .time {
+            font-size: 28vw; /* S'adapte à la taille de l'écran */
+            font-weight: 600;
+            line-height: 1;
+            font-variant-numeric: tabular-nums; /* Évite que les chiffres bougent */
+            transition: transform 0.2s ease;
+        }
+
+        /* La date */
+        .date {
+            font-size: 3.5vw;
+            font-weight: 500;
+            color: #8e8e93;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-top: 2vh;
+        }
+
+        /* Optimisation pour les écrans d'ordinateurs ou tablettes en mode paysage */
+        @media (min-width: 768px) {
+            .time {
+                font-size: 22vw;
+            }
+            .date {
+                font-size: 2.5vw;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="clock-container" onclick="toggleFullScreen()">
+        <div class="time" id="time">00:00</div>
+        <div class="date" id="date">JEUDI, 2 JUIL.</div>
+    </div>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+            
+            // Options pour formater l'heure (sans les secondes pour un look plus clean)
+            let hours = now.getHours().toString().padStart(2, '0');
+            let minutes = now.getMinutes().toString().padStart(2, '0');
+            
+            document.getElementById('time').textContent = `${hours}:${minutes}`;
+            
+            // Options pour la date en français
+            const options = { weekday: 'long', day: 'numeric', month: 'short' };
+            let dateString = now.toLocaleDateString('fr-FR', options);
+            
+            // Nettoyage rapide des points que l'on retrouve parfois dans le format français (ex: "janv.")
+            dateString = dateString.replace('.', '');
+            
+            document.getElementById('date').textContent = dateString;
+        }
+
+        // Optionnel : Permet de passer en plein écran en tapant sur l'écran
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.log(`Erreur en essayant d'activer le plein écran: ${err.message}`);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // Mise à jour immédiate puis toutes les secondes
+        updateClock();
+        setInterval(updateClock, 1000);
+    </script>
+</body>
+</html>
